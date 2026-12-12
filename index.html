@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA LUXE SALON & STUDIO — Online Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-display { font-family: 'Playfair Display', serif; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen selection:bg-amber-500 selection:text-zinc-950">
+
+  <!-- Luxury Top Navigation -->
+  <header class="bg-zinc-900/90 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h1 id="biz-name" class="font-display text-lg sm:text-2xl font-bold tracking-wide text-amber-400">
+            AURA LUXE SALON & STUDIO
+          </h1>
+        </div>
+        <p id="biz-sub" class="text-xs text-zinc-400 mt-0.5">
+          Precision Haircuts • Skin • Bridal Makeover • Civil Lines, Bareilly
+        </p>
+      </div>
+      <button id="toggle-admin-btn" class="text-xs sm:text-sm font-semibold bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-500/30 px-3.5 py-2 rounded-xl transition">
+        Salon Owner Login
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Status Banner -->
+    <div id="status-banner" class="hidden mb-5 p-3.5 rounded-xl text-xs font-medium bg-red-950/80 text-red-200 border border-red-800"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. CUSTOMER BOOKING EXPERIENCE             -->
+    <!-- ========================================== -->
+    <section id="booking-view" class="space-y-6">
+
+      <!-- Step 1: Interactive Service Cards -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex justify-between items-end mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Step 1 of 2</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Choose Your Service</h2>
+          </div>
+          <span id="selected-badge" class="text-xs text-zinc-400">Tap a card to select</span>
+        </div>
+
+        <div id="service-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl bg-zinc-800/50 border border-zinc-800 text-xs text-zinc-400">Loading salon menu...</div>
+        </div>
+      </div>
+
+      <!-- Step 2: Stylist, Date, Time & Customer Details -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="mb-5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Step 2 of 2</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Select Stylist & Time Slot</h2>
+        </div>
+
+        <form id="booking-form" class="space-y-4">
+          <input type="hidden" id="selected-service-name" required />
+          <input type="hidden" id="selected-service-price" required />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Preferred Specialist</label>
+              <select id="stylist-select" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none">
+                <option value="Senior Hair Stylist">Senior Hair Stylist</option>
+                <option value="Creative Director">Creative Director</option>
+                <option value="Bridal & Makeup Artist">Bridal & Makeup Artist</option>
+                <option value="Skin & Facial Therapist">Skin & Facial Therapist</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Appointment Date</label>
+              <input type="date" id="booking-date" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Preferred Time</label>
+              <select id="booking-time" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none">
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="10:30 AM">10:30 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="01:00 PM">01:00 PM</option>
+                <option value="02:00 PM">02:00 PM</option>
+                <option value="02:30 PM">02:30 PM</option>
+                <option value="03:00 PM">03:00 PM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="04:00 PM">04:00 PM</option>
+                <option value="04:30 PM">04:30 PM</option>
+                <option value="05:00 PM">05:00 PM</option>
+                <option value="05:30 PM">05:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+                <option value="06:30 PM">06:30 PM</option>
+                <option value="07:00 PM">07:00 PM</option>
+                <option value="07:30 PM">07:30 PM</option>
+                <option value="08:00 PM">08:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Your Full Name</label>
+              <input type="text" id="customer-name" placeholder="e.g. Rohan Sharma" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">WhatsApp / Mobile Number</label>
+              <input type="tel" id="customer-phone" placeholder="e.g. 9876543210" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+          </div>
+
+          <!-- Summary Bar -->
+          <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 flex justify-between items-center text-xs sm:text-sm">
+            <span class="text-zinc-400">Selected: <strong id="summary-service" class="text-white">None selected</strong></span>
+            <span class="text-amber-400 font-bold text-base" id="summary-price">₹0</span>
+          </div>
+
+          <button type="submit" id="submit-btn" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-bold py-3.5 rounded-xl shadow-lg shadow-amber-500/10 transition text-sm sm:text-base">
+            Confirm Luxury Appointment
+          </button>
+        </form>
+
+        <!-- Booking Success & Instant WhatsApp Pass -->
+        <div id="booking-confirmation" class="hidden mt-5 p-5 rounded-2xl bg-emerald-950/60 border border-emerald-700/60 text-center space-y-3">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-lg">✓</div>
+          <h3 class="text-base font-bold text-emerald-300">Appointment Confirmed!</h3>
+          <p id="booking-receipt-text" class="text-xs text-emerald-100/80 max-w-md mx-auto"></p>
+          <a id="whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-block w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm py-3 px-6 rounded-xl transition">
+            Send Booking Pass on WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. SALON OWNER LOGIN                       -->
+    <!-- ========================================== -->
+    <section id="admin-login-view" class="hidden bg-zinc-900 border border-zinc-800 p-6 sm:p-8 rounded-2xl shadow-xl max-w-md mx-auto">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Management Portal</span>
+      <h2 class="font-display text-2xl font-bold text-white mt-1">Salon Owner Login</h2>
+      <p class="text-xs text-zinc-400 mt-1 mb-5">Access daily revenue, appointments, and service pricing.</p>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Owner Email</label>
+          <input type="email" id="admin-email" placeholder="admin@booking.com" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Password</label>
+          <input type="password" id="admin-password" placeholder="••••••••" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold py-3 rounded-xl text-sm transition">
+          Sign In to Dashboard
+        </button>
+      </form>
+      <p id="login-error" class="mt-3 text-xs text-red-400 text-center hidden"></p>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. SALON OWNER ADMIN DASHBOARD             -->
+    <!-- ========================================== -->
+    <section id="admin-dashboard-view" class="hidden space-y-6">
+
+      <!-- Top Bar -->
+      <div class="flex flex-wrap justify-between items-center gap-3 bg-zinc-900 p-4 sm:p-5 rounded-2xl border border-zinc-800">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">Salon Command Center</h2>
+          <p class="text-xs text-zinc-400">Live bookings, revenue & menu control</p>
+        </div>
+        <button id="logout-btn" class="text-xs bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-800/60 px-3.5 py-2 rounded-xl font-semibold">
+          Logout
+        </button>
+      </div>
+
+      <!-- KPI Revenue & Booking Cards -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">Total Bookings</p>
+          <p id="stat-total" class="text-xl sm:text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">Upcoming</p>
+          <p id="stat-pending" class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">Completed Rev.</p>
+          <p id="stat-revenue" class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">₹0</p>
+        </div>
+      </div>
+
+      <!-- Live Appointments Manager -->
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-base text-white">Client Appointments</h3>
+          <button id="refresh-appts-btn" class="text-xs text-amber-400 hover:text-amber-300 font-semibold">↻ Refresh List</button>
+        </div>
+        <div id="appointments-list" class="space-y-3 text-sm"></div>
+      </div>
+
+      <!-- Services & Pricing Manager -->
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-2xl">
+        <h3 class="font-bold text-base text-white mb-3">Manage Salon Menu & Pricing</h3>
+        <form id="add-service-form" class="space-y-3 mb-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="srv-category" class="bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white">
+              <option value="Hair & Styling">Hair & Styling</option>
+              <option value="Grooming">Grooming & Beard</option>
+              <option value="Hair Care">Hair Spa & Keratin</option>
+              <option value="Skin & Facial">Skin & Facial</option>
+              <option value="Bridal & Party">Bridal & Party</option>
+            </select>
+            <input type="text" id="srv-name" placeholder="Service Name (e.g. Global Hair Color)" required class="bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="number" id="srv-price" placeholder="Price in ₹ (e.g. 1500)" required class="bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+            <input type="number" id="srv-duration" placeholder="Duration in mins (e.g. 45)" value="30" required class="bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 py-2.5 rounded-xl text-sm font-bold">
+            + Add Service to Menu
+          </button>
+        </form>
+        <ul id="admin-services-list" class="divide-y divide-zinc-800 text-sm"></ul>
+      </div>
+
+      <!-- Salon Branding & White-Label Settings -->
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-2xl">
+        <h3 class="font-bold text-base text-white mb-1">Salon Branding & WhatsApp</h3>
+        <p class="text-xs text-zinc-400 mb-3">Customize this portal for any client salon in seconds.</p>
+        <form id="settings-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Salon Name</label>
+              <input type="text" id="set-name" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Location / Address</label>
+              <input type="text" id="set-address" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Tagline</label>
+              <input type="text" id="set-tagline" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Reception WhatsApp (91 + 10 digits)</label>
+              <input type="tel" id="set-whatsapp" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-sm text-white" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-zinc-950 py-2.5 rounded-xl text-sm font-bold">
+            Save Salon Branding
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://vfxgxbxulhkxhmjtdgvb.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_iFOiMK1sz1sMmfYs0cuIrg_nt4Fjl7E';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let salonName = 'AURA LUXE SALON & STUDIO';
+    let salonAddress = 'Civil Lines, Bareilly';
+    let salonWhatsApp = '918650604920';
+    let selectedServiceObj = null;
+
+    const bookingView = document.getElementById('booking-view');
+    const loginView = document.getElementById('admin-login-view');
+    const dashboardView = document.getElementById('admin-dashboard-view');
+    const toggleAdminBtn = document.getElementById('toggle-admin-btn');
+    const statusBanner = document.getElementById('status-banner');
+
+    function showBanner(msg) {
+      statusBanner.textContent = msg;
+      statusBanner.classList.remove('hidden');
+    }
+
+    // Set default date to today
+    const dateInput = document.getElementById('booking-date');
+    if (dateInput) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      dateInput.value = yyyy + '-' + mm + '-' + dd;
+      dateInput.min = yyyy + '-' + mm + '-' + dd;
+    }
+
+    async function init() {
+      const { data: settings, error } = await db.from('settings').select('*').eq('id', 1).maybeSingle();
+      if (error) {
+        showBanner('Database connection alert: ' + error.message);
+      } else if (settings) {
+        salonName = settings.business_name || 'AURA LUXE SALON & STUDIO';
+        salonAddress = settings.address || 'Civil Lines, Bareilly';
+        salonWhatsApp = (settings.whatsapp_number || '918650604920').replace(/[^0-9]/g, '');
+
+        document.getElementById('biz-name').textContent = salonName;
+        document.getElementById('biz-sub').textContent = (settings.tagline || 'Precision Haircuts • Skin • Bridal') + ' • ' + salonAddress;
+
+        document.getElementById('set-name').value = salonName;
+        document.getElementById('set-address').value = salonAddress;
+        document.getElementById('set-tagline').value = settings.tagline || '';
+        document.getElementById('set-whatsapp').value = salonWhatsApp;
+      }
+      await loadServices();
+    }
+
+    function selectServiceCard(service, cardEl) {
+      selectedServiceObj = service;
+      document.getElementById('selected-service-name').value = service.name;
+      document.getElementById('selected-service-price').value = service.price;
+      document.getElementById('summary-service').textContent = service.name + ' (' + service.duration_mins + ' mins)';
+      document.getElementById('summary-price').textContent = '₹' + service.price;
+      document.getElementById('selected-badge').textContent = 'Selected ✓';
+      document.getElementById('selected-badge').className = 'text-xs font-semibold text-amber-400';
+
+      document.querySelectorAll('.srv-card').forEach(c => {
+        c.classList.remove('border-amber-400', 'bg-amber-400/10');
+        c.classList.add('border-zinc-800', 'bg-zinc-950');
+      });
+      cardEl.classList.remove('border-zinc-800', 'bg-zinc-950');
+      cardEl.classList.add('border-amber-400', 'bg-amber-400/10');
+    }
+
+    async function loadServices() {
+      const { data: services, error } = await db.from('services').select('*').order('price', { ascending: true });
+      const grid = document.getElementById('service-cards-grid');
+      const adminList = document.getElementById('admin-services-list');
+      grid.innerHTML = '';
+      adminList.innerHTML = '';
+
+      if (error) {
+        showBanner('Menu load error: ' + error.message);
+        return;
+      }
+
+      if (!services || services.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 p-4 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-400">No services listed yet. Log in as Salon Owner to add services.</div>';
+        adminList.innerHTML = '<li class="py-3 text-xs text-zinc-500">No services in menu yet.</li>';
+        return;
+      }
+
+      services.forEach((s, index) => {
+        // Customer Service Card
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'srv-card text-left p-4 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-amber-400/60 transition flex justify-between items-center gap-3';
+
+        const left = document.createElement('div');
+        const cat = document.createElement('span');
+        cat.className = 'text-[10px] uppercase tracking-wider font-semibold text-amber-400/90';
+        cat.textContent = s.category || 'Salon Service';
+
+        const title = document.createElement('p');
+        title.className = 'font-bold text-sm text-white mt-0.5';
+        title.textContent = s.name;
+
+        const dur = document.createElement('p');
+        dur.className = 'text-xs text-zinc-400 mt-0.5';
+        dur.textContent = s.duration_mins + ' mins session';
+
+        left.appendChild(cat);
+        left.appendChild(title);
+        left.appendChild(dur);
+
+        const priceTag = document.createElement('div');
+        priceTag.className = 'text-right shrink-0';
+        const priceVal = document.createElement('span');
+        priceVal.className = 'text-base font-bold text-amber-400';
+        priceVal.textContent = '₹' + s.price;
+        priceTag.appendChild(priceVal);
+
+        card.appendChild(left);
+        card.appendChild(priceTag);
+        card.onclick = () => selectServiceCard(s, card);
+        grid.appendChild(card);
+
+        if (index === 0 && !selectedServiceObj) {
+          selectServiceCard(s, card);
+        }
+
+        // Admin List Item
+        const li = document.createElement('li');
+        li.className = 'py-3 flex justify-between items-center gap-2';
+
+        const info = document.createElement('div');
+        const aTitle = document.createElement('p');
+        aTitle.className = 'font-semibold text-white';
+        aTitle.textContent = s.name + ' — ₹' + s.price;
+
+        const aSub = document.createElement('p');
+        aSub.className = 'text-xs text-zinc-400';
+        aSub.textContent = (s.category || 'General') + ' • ' + s.duration_mins + ' mins';
+
+        info.appendChild(aTitle);
+        info.appendChild(aSub);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-xs text-red-400 hover:text-red-300 bg-red-950/50 border border-red-900/60 px-2.5 py-1 rounded-lg';
+        delBtn.textContent = 'Remove';
+        delBtn.onclick = () => deleteService(s.id);
+
+        li.appendChild(info);
+        li.appendChild(delBtn);
+        adminList.appendChild(li);
+      });
+    }
+
+    // Handle Booking Submission + Double-Booking Prevention
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedServiceObj) {
+        alert('Please tap a service card in Step 1 first.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking Slot Availability...';
+
+      const custName = document.getElementById('customer-name').value.trim();
+      const custPhone = document.getElementById('customer-phone').value.trim();
+      const stylistVal = document.getElementById('stylist-select').value;
+      const dateVal = document.getElementById('booking-date').value;
+      const timeVal = document.getElementById('booking-time').value;
+
+      // Double-booking check for same stylist + date + time
+      const { data: existing } = await db
+        .from('appointments')
+        .select('id')
+        .eq('stylist', stylistVal)
+        .eq('appointment_date', dateVal)
+        .eq('appointment_time', timeVal)
+        .neq('status', 'Cancelled');
+
+      if (existing && existing.length > 0) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm Luxury Appointment';
+        alert('Sorry! ' + stylistVal + ' is already booked at ' + timeVal + ' on ' + dateVal + '. Please select another time or specialist.');
+        return;
+      }
+
+      submitBtn.textContent = 'Confirming Booking...';
+      const { error } = await db.from('appointments').insert([{
+        customer_name: custName,
+        customer_phone: custPhone,
+        service: selectedServiceObj.name,
+        price: Number(selectedServiceObj.price),
+        stylist: stylistVal,
+        appointment_date: dateVal,
+        appointment_time: timeVal,
+        status: 'Confirmed'
+      }]);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Confirm Luxury Appointment';
+
+      if (error) {
+        alert('Booking error: ' + error.message);
+        return;
+      }
+
+      const confirmBox = document.getElementById('booking-confirmation');
+      const receiptText = document.getElementById('booking-receipt-text');
+      const whatsappBtn = document.getElementById('whatsapp-btn');
+
+      receiptText.textContent = selectedServiceObj.name + ' (₹' + selectedServiceObj.price + ') with ' + stylistVal + ' on ' + dateVal + ' at ' + timeVal + '.';
+
+      const waMsg = encodeURIComponent(
+        'Hello ' + salonName + ', I have booked an appointment:\n' +
+        '• Client: ' + custName + ' (' + custPhone + ')\n' +
+        '• Service: ' + selectedServiceObj.name + ' (₹' + selectedServiceObj.price + ')\n' +
+        '• Specialist: ' + stylistVal + '\n' +
+        '• Date & Time: ' + dateVal + ' at ' + timeVal
+      );
+      whatsappBtn.href = 'https://wa.me/' + salonWhatsApp + '?text=' + waMsg;
+
+      confirmBox.classList.remove('hidden');
+      confirmBox.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('customer-name').value = '';
+      document.getElementById('customer-phone').value = '';
+    });
+
+    // Toggle Admin View
+    toggleAdminBtn.addEventListener('click', async () => {
+      if (!bookingView.classList.contains('hidden')) {
+        bookingView.classList.add('hidden');
+        toggleAdminBtn.textContent = '← Booking Page';
+        const { data: { session } } = await db.auth.getSession();
+        if (session) {
+          showDashboard();
+        } else {
+          loginView.classList.remove('hidden');
+        }
+      } else {
+        loginView.classList.add('hidden');
+        dashboardView.classList.add('hidden');
+        bookingView.classList.remove('hidden');
+        toggleAdminBtn.textContent = 'Salon Owner Login';
+      }
+    });
+
+    // Admin Login
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('admin-email').value.trim(),
+        password: document.getElementById('admin-password').value
+      });
+      const errEl = document.getElementById('login-error');
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+        loginView.classList.add('hidden');
+        showDashboard();
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      dashboardView.classList.add('hidden');
+      bookingView.classList.remove('hidden');
+      toggleAdminBtn.textContent = 'Salon Owner Login';
+    });
+
+    async function showDashboard() {
+      dashboardView.classList.remove('hidden');
+      await loadServices();
+      await loadAppointments();
+    }
+
+    document.getElementById('refresh-appts-btn').addEventListener('click', loadAppointments);
+
+    async function loadAppointments() {
+      const { data, error } = await db.from('appointments').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('appointments-list');
+      list.innerHTML = '';
+
+      if (error) {
+        list.textContent = 'Error loading bookings: ' + error.message;
+        return;
+      }
+
+      const appts = data || [];
+      let upcomingCount = 0;
+      let completedRev = 0;
+
+      appts.forEach(a => {
+        if (a.status === 'Confirmed') upcomingCount++;
+        if (a.status === 'Completed') completedRev += Number(a.price || 0);
+      });
+
+      document.getElementById('stat-total').textContent = appts.length;
+      document.getElementById('stat-pending').textContent = upcomingCount;
+      document.getElementById('stat-revenue').textContent = '₹' + completedRev;
+
+      if (appts.length === 0) {
+        list.innerHTML = '<p class="text-xs text-zinc-500">No client appointments yet.</p>';
+        return;
+      }
+
+      appts.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col sm:flex-row justify-between sm:items-center gap-3';
+
+        const left = document.createElement('div');
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center gap-2 flex-wrap';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-bold text-white text-sm';
+        nameEl.textContent = a.customer_name;
+
+        const phoneEl = document.createElement('span');
+        phoneEl.className = 'text-xs text-zinc-400';
+        phoneEl.textContent = '(' + a.customer_phone + ')';
+
+        const badge = document.createElement('span');
+        badge.className = a.status === 'Completed'
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+        badge.textContent = a.status || 'Confirmed';
+
+        headerRow.appendChild(nameEl);
+        headerRow.appendChild(phoneEl);
+        headerRow.appendChild(badge);
+
+        const srvLine = document.createElement('p');
+        srvLine.className = 'text-xs text-amber-300 font-medium mt-1';
+        srvLine.textContent = (a.service || '') + ' — ₹' + (a.price || 0) + ' • ' + (a.stylist || 'Stylist');
+
+        const dateLine = document.createElement('p');
+        dateLine.className = 'text-xs text-zinc-400 mt-0.5';
+        dateLine.textContent = 'Date: ' + (a.appointment_date || '') + ' | Time: ' + (a.appointment_time || '');
+
+        left.appendChild(headerRow);
+        left.appendChild(srvLine);
+        left.appendChild(dateLine);
+
+        // Action Buttons
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2 shrink-0 flex-wrap';
+
+        // WhatsApp Reminder to Client
+        const cleanCustPhone = (a.customer_phone || '').replace(/[^0-9]/g, '');
+        const waPhone = cleanCustPhone.length === 10 ? '91' + cleanCustPhone : cleanCustPhone;
+        const remindLink = document.createElement('a');
+        remindLink.href = 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(
+          'Hi ' + a.customer_name + ', reminder for your ' + a.service + ' appointment at ' + salonName + ' on ' + a.appointment_date + ' at ' + a.appointment_time + '.'
+        );
+        remindLink.target = '_blank';
+        remindLink.rel = 'noopener noreferrer';
+        remindLink.className = 'text-xs bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700 px-2.5 py-1.5 rounded-lg font-medium';
+        remindLink.textContent = 'WhatsApp';
+        right.appendChild(remindLink);
+
+        if (a.status !== 'Completed') {
+          const doneBtn = document.createElement('button');
+          doneBtn.type = 'button';
+          doneBtn.className = 'text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-700/50 px-2.5 py-1.5 rounded-lg font-semibold';
+          doneBtn.textContent = '✓ Paid/Done';
+          doneBtn.onclick = () => markCompleted(a.id);
+          right.appendChild(doneBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-xs bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-800/50 px-2.5 py-1.5 rounded-lg font-medium';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteAppointment(a.id);
+        right.appendChild(delBtn);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        list.appendChild(card);
+      });
+    }
+
+    // Save Salon Branding Settings
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.from('settings').upsert({
+        id: 1,
+        business_name: document.getElementById('set-name').value.trim(),
+        address: document.getElementById('set-address').value.trim(),
+        tagline: document.getElementById('set-tagline').value.trim(),
+        whatsapp_number: document.getElementById('set-whatsapp').value.trim()
+      });
+      if (error) {
+        alert('Error saving settings: ' + error.message);
+      } else {
+        alert('Salon branding updated!');
+        init();
+      }
+    });
+
+    // Add New Service
+    document.getElementById('add-service-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.from('services').insert([{
+        category: document.getElementById('srv-category').value,
+        name: document.getElementById('srv-name').value.trim(),
+        price: Number(document.getElementById('srv-price').value),
+        duration_mins: Number(document.getElementById('srv-duration').value)
+      }]);
+      if (error) {
+        alert('Error adding service: ' + error.message);
+      } else {
+        e.target.reset();
+        document.getElementById('srv-duration').value = '30';
+        loadServices();
+      }
+    });
+
+    async function deleteService(id) {
+      const { error } = await db.from('services').delete().eq('id', id);
+      if (error) alert('Error: ' + error.message);
+      else loadServices();
+    }
+
+    async function markCompleted(id) {
+      const { error } = await db.from('appointments').update({ status: 'Completed' }).eq('id', id);
+      if (error) alert('Error: ' + error.message);
+      else loadAppointments();
+    }
+
+    async function deleteAppointment(id) {
+      const { error } = await db.from('appointments').delete().eq('id', id);
+      if (error) alert('Error: ' + error.message);
+      else loadAppointments();
+    }
+
+    init();
+  </script>
+</body>
+</html>
